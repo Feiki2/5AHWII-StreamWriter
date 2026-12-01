@@ -7,17 +7,32 @@ namespace StreamWriter.Web.Controllers
     public class DailyChallengeController : ControllerBase
     {
         private readonly IDailyChallengeTextGenerator _dailyChallengeTextGenerator;
+        private readonly ILogger<DailyChallengeController> _logger;
 
-        public DailyChallengeController(IDailyChallengeTextGenerator dailyChallengeTextGenerator)
+        public DailyChallengeController(
+            IDailyChallengeTextGenerator dailyChallengeTextGenerator,
+            ILogger<DailyChallengeController> logger)
         {
             _dailyChallengeTextGenerator = dailyChallengeTextGenerator;
+            _logger = logger;
         }
 
         [HttpGet("text")]
-        public async Task<string> GetDailyChallengeText()
+        public async Task<ActionResult<string>> GetDailyChallengeText()
         {
-            string text = await _dailyChallengeTextGenerator.GetText();
-            return text;
+            try
+            {
+                string text = await _dailyChallengeTextGenerator.GetText();
+                return text;
+            }
+            catch (TextServerUnavailableException ex)
+            {
+                _logger.LogWarning(ex, "Daily challenge text could not be loaded.");
+                return Problem(
+                    title: "Text-Server nicht erreichbar",
+                    detail: ex.Message,
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
         }
     }
 }
