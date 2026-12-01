@@ -28,10 +28,14 @@ namespace StreamWriter.Web.Controllers
             catch (TextServerUnavailableException ex)
             {
                 _logger.LogWarning(ex, "Daily challenge text could not be loaded.");
-                return Problem(
-                    title: "Text-Server nicht erreichbar",
-                    detail: ex.Message,
-                    statusCode: StatusCodes.Status503ServiceUnavailable);
+
+                // Exception-Meldung als normaler Text zurückgeben -> wird auf der Seite als Schreibtext angezeigt
+                return new ContentResult
+                {
+                    StatusCode = StatusCodes.Status503ServiceUnavailable,
+                    Content = ex.Message,
+                    ContentType = "text/plain; charset=utf-8"
+                };
             }
         }
     }

@@ -125,14 +125,6 @@
     <script>
         async function loadDailyChallengeText() {
             const response = await fetch('/daily-challenge/text')
-            if (!response.ok) {
-                let message = `Fehler ${response.status}`
-                try {
-                    const problem = await response.json()
-                    message = problem.title || message
-                } catch { }
-                throw new Error(message)
-            }
             return await response.text()
         }
 
@@ -253,26 +245,9 @@
         })
 
         async function initialize() {
-            const loading = document.getElementById("loading")
-            loading.innerHTML = '<div class="loading-bar"></div><span>Lade Text ...</span>'
-
-            let text
-            try {
-                text = await loadDailyChallengeText()
-            } catch (error) {
-                loading.innerHTML = ""
-                const message = document.createElement("span")
-                message.className = "wrong"
-                message.textContent = `${error.message} – der Text konnte nicht geladen werden.`
-                const retryButton = document.createElement("button")
-                retryButton.textContent = "Nochmal versuchen"
-                retryButton.addEventListener("click", initialize)
-                loading.append(message, retryButton)
-                return
-            }
-
+            const text = await loadDailyChallengeText()
             typingState = getEmptyTypingState(text)
-            loading.remove()
+            document.getElementById("loading").remove()
             render()
         }
 
